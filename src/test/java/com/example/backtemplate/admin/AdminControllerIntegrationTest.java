@@ -3,9 +3,10 @@ package com.example.backtemplate.admin;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.backtemplate.AbstractIntegrationTest;
-import io.hypersistence.utils.jdbc.validator.SQLStatementCountValidator;
+import jakarta.persistence.EntityManagerFactory;
 import java.util.List;
 import java.util.Map;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -16,6 +17,7 @@ class AdminControllerIntegrationTest extends AbstractIntegrationTest {
 
   @Autowired private TestRestTemplate restTemplate;
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private EntityManagerFactory entityManagerFactory;
 
   private String login(String email, String password) {
     restTemplate.postForEntity(
@@ -74,7 +76,8 @@ class AdminControllerIntegrationTest extends AbstractIntegrationTest {
           "notes-admin@example.com");
     }
 
-    SQLStatementCountValidator.reset();
+    var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+    statistics.clear();
 
     var resp =
         restTemplate.exchange(
@@ -84,6 +87,6 @@ class AdminControllerIntegrationTest extends AbstractIntegrationTest {
     assertThat(resp.getBody()).hasSizeGreaterThanOrEqualTo(5);
     // JOIN FETCH loads every note's owner in this single SELECT — without it,
     // reading note.getOwner() per row would issue 1 extra query per note.
-    SQLStatementCountValidator.assertSelectCount(1);
+    assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
   }
 }

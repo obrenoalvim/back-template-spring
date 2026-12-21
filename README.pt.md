@@ -108,25 +108,25 @@ Todo usuário tem um `role` (`USER` ou `ADMIN`, default `USER`), carregado como 
 
 `Note` tem uma associação somente-leitura `owner` de volta pra `User` (mapeada junto com a coluna `ownerId` já existente). `NoteRepository.findAllWithOwner()` carrega ela com `JOIN FETCH`, então `GET /admin/notes` roda como uma única query SQL não importa quantas notes existam, em vez de uma query extra por note.
 
-`AdminControllerIntegrationTest#notes_endpoint_runs_a_constant_number_of_queries_regardless_of_note_count` semeia várias notes, reseta o `SQLStatementCountValidator` do [hypersistence-utils](https://github.com/vladmihalcea/hypersistence-utils), chama o endpoint, e verifica que rodou exatamente um `SELECT`. Se alguém depois trocar o `JOIN FETCH` por um loop que lê `note.getOwner()` linha por linha (ou remover o `JOIN FETCH` de qualquer outro jeito), esse teste fica vermelho no CI antes de virar problema de performance em produção.
+`AdminControllerIntegrationTest#notes_endpoint_runs_a_constant_number_of_queries_regardless_of_note_count` semeia várias notes, zera o `Statistics` do próprio Hibernate, chama o endpoint, e verifica que rodou exatamente um comando SQL. Se alguém depois trocar o `JOIN FETCH` por um loop que lê `note.getOwner()` linha por linha (ou remover o `JOIN FETCH` de qualquer outro jeito), esse teste fica vermelho no CI antes de virar problema de performance em produção.
 
-O `SQLStatementCountValidator` só conta alguma coisa porque `application-test.yml` registra ele como `statement_inspector` do Hibernate:
+O contador só funciona porque `application-test.yml` liga ele:
 
 ```yaml
 spring:
   jpa:
     properties:
       hibernate:
-        session_factory:
-          statement_inspector: io.hypersistence.utils.hibernate.query.SQLStatementCountValidator
+        generate_statistics: true
 ```
 
 Pra usar o mesmo padrão em outro lugar do projeto:
 
 ```java
-SQLStatementCountValidator.reset();
+var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+statistics.clear();
 var result = someRepository.methodThatShouldRunOneQuery();
-SQLStatementCountValidator.assertSelectCount(1);
+assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
 ```
 
 ## Documentação da API

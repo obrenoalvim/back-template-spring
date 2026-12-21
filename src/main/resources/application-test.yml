@@ -2,11 +2,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    # Feeds every generated SQL statement to SQLStatementCountValidator so
-    # tests can assert exact query counts (see AdminControllerIntegrationTest).
+    # Lets tests assert exact query counts (see AdminControllerIntegrationTest).
     properties:
       hibernate:
-        session_factory:
-          statement_inspector: io.hypersistence.utils.hibernate.query.SQLStatementCountValidator
+        generate_statistics: true
   flyway:
     enabled: true
