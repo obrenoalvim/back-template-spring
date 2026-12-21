@@ -18,6 +18,7 @@
   <description>Spring Boot backend template</description>
 
   <properties>
+    <testcontainers.version>1.21.4</testcontainers.version>
     <java.version>17</java.version>
     <db.host.port>5458</db.host.port>
     <db.name>backtemplate</db.name>
