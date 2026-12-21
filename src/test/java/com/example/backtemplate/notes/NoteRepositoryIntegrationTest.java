@@ -31,6 +31,8 @@ class NoteRepositoryIntegrationTest extends AbstractIntegrationTest {
 
   private UUID insertUser(String email) {
     return jdbcTemplate.queryForObject(
-        "INSERT INTO users (email) VALUES (?) RETURNING id", UUID.class, email);
+        "INSERT INTO users (email, password_hash) VALUES (?, 'unused') RETURNING id",
+        UUID.class,
+        email);
   }
 }
