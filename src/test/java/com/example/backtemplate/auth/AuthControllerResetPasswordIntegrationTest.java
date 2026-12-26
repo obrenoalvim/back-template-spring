@@ -23,6 +23,11 @@ class AuthControllerResetPasswordIntegrationTest extends AbstractIntegrationTest
         Void.class);
     jdbcTemplate.update(
         "UPDATE users SET email_verified = true WHERE email = ?", "reset@example.com");
+    var openSession =
+        restTemplate.postForEntity(
+            "/auth/login",
+            Map.of("email", "reset@example.com", "password", "old-pw-123"),
+            Map.class);
 
     var forgotResp =
         restTemplate.postForEntity(
@@ -37,6 +42,13 @@ class AuthControllerResetPasswordIntegrationTest extends AbstractIntegrationTest
         "/auth/reset-password",
         Map.of("token", resetToken, "newPassword", "new-pw-456"),
         Void.class);
+
+    var refreshResp =
+        restTemplate.postForEntity(
+            "/auth/refresh",
+            Map.of("refreshToken", openSession.getBody().get("refreshToken")),
+            Map.class);
+    assertThat(refreshResp.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
 
     var loginResp =
         restTemplate.postForEntity(

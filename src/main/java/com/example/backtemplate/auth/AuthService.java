@@ -18,7 +18,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -69,7 +71,11 @@ public class AuthService {
     user.setEmailVerified(false);
     user.setVerificationToken(UUID.randomUUID().toString());
     user.setVerificationTokenExpiresAt(Instant.now().plusSeconds(24 * 3600));
-    userRepository.save(user);
+    try {
+      userRepository.save(user);
+    } catch (DataIntegrityViolationException e) {
+      throw ApiException.conflict("Email already registered");
+    }
 
     emailService.send(
         user.getEmail(), "Verify your email", "Verification token: " + user.getVerificationToken());
@@ -157,6 +163,7 @@ public class AuthService {
     // always returns normally, whether or not the email exists -- avoids user enumeration
   }
 
+  @Transactional
   public void resetPassword(ResetPasswordRequest req) {
     User user =
         userRepository
@@ -171,5 +178,6 @@ public class AuthService {
     user.setResetToken(null);
     user.setResetTokenExpiresAt(null);
     userRepository.save(user);
+    refreshTokenRepository.deleteByUserId(user.getId());
   }
 }

@@ -15,4 +15,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
   @Transactional
   @Query("delete from RefreshToken r where r.tokenHash = :tokenHash")
   void deleteByTokenHash(@Param("tokenHash") String tokenHash);
+
+  @Modifying
+  @Transactional
+  @Query("delete from RefreshToken r where r.userId = :userId")
+  void deleteByUserId(@Param("userId") UUID userId);
 }
