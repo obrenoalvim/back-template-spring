@@ -2,6 +2,8 @@
 
 # back-template-spring
 
+<img src=".github/social-preview.png" alt="back-template-spring: Spring Boot starter, ready to build on." width="860">
+
 [![CI](https://github.com/obrenoalvim/back-template-spring/actions/workflows/ci.yml/badge.svg)](https://github.com/obrenoalvim/back-template-spring/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Template de backend em Spring Boot: Java 17, Maven, PostgreSQL + Flyway + Spring Data JPA, autenticação JWT via Spring Security, e um domínio de referência `Note` (CRUD) pra copiar em novos recursos. Irmão de `back-template-laravel` e `back-template-nest`.
